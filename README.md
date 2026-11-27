@@ -8,6 +8,7 @@ Implementação da infraestrutura lógica da rede no Cisco Packet Tracer, utiliz
 
 - 1 roteador Cisco 2911 (Router0).
 - 1 switch central (Switch-GERAL).
+- 1 servidor Server-PT (HTTP e DNS)
 - 4 switches de acesso:
   - Switch-Comercial
   - Switch-RH
@@ -27,6 +28,7 @@ Foi utilizado VLSM (Variable Length Subnet Mask), permitindo dimensionar as sub-
 | RH | 20 | 192.168.20.0/27 | 255.255.255.224 | 192.168.20.1 |
 | Logística | 30 | 192.168.30.0/27 | 255.255.255.224 | 192.168.30.1 |
 | Produção | 40 | 192.168.40.0/28 | 255.255.255.240 | 192.168.40.1 |
+| Servidores | 50 | 192.168.40.0/28 | 255.255.255.240 | 192.168.50.1 |
 
 ## 4. Roteamento inter-VLAN
 
@@ -36,6 +38,7 @@ Foi implementada a técnica Router-on-a-Stick no roteador Cisco 2911, utilizando
 - G0/0.20 — VLAN 20
 - G0/0.30 — VLAN 30
 - G0/0.40 — VLAN 40
+- G0/0.50 - VLAN 50
 
 Cada subinterface utiliza encapsulamento IEEE 802.1Q e possui o endereço IP correspondente ao gateway de sua rede.
 
@@ -63,7 +66,7 @@ Foram realizados os seguintes testes no Packet Tracer:
 - Verificação das redes diretamente conectadas com `show ip route`.
 - Verificação dos pools DHCP com `show ip dhcp pool`.
 - Verificação dos endereços distribuídos com `show ip dhcp binding`.
-- Testes de conectividade com `ping` entre computadores de departamentos diferentes.
+- Testes de conectividade com `ping` entre computadores de departamentos diferentes e o servidor.
 
 **Resultado:** distribuição DHCP funcionando nos quatro departamentos e comunicação inter-VLAN validada com sucesso.
 
