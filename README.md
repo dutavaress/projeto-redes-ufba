@@ -30,9 +30,6 @@ Foi utilizado VLSM (*Variable Length Subnet Mask*), permitindo dimensionar as su
 | Produção | 40 | 192.168.40.0/28 | 255.255.255.240 | 0.0.0.15 | 192.168.40.1 |
 | Servidores | 50 | 192.168.50.0/28 | 255.255.255.240 | 0.0.0.15 | 192.168.50.1 |
 
-> **Observações:**
-> - Caso sejam adicionados switches/VLANs dedicadas para **Diretoria** e **Financeiro**, aplica-se a mesma política de isolamento do RH.
-> - Caso o grupo decida adicionar futuramente o **Cisco ASA 5506-X** (`inside` em `172.16.0.0/30`, `dmz` em `192.168.50.0/28` e `outside` em `200.0.0.0/30`), o `Server-PT` migra para a interface DMZ do firewall e a subinterface `G0/0.50` deixa de ser necessária no `Router0`.
 
 ## 4. Roteamento inter-VLAN
 
