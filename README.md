@@ -88,23 +88,27 @@ interface GigabitEthernet0/0.10
  ip access-group ACL-COMERCIAL-IN in
 ```
 
-## 8. Testes e validação
+## 8. Validação Ponta a Ponta e Análise em Modo Simulation
 
-Foram executados os seguintes testes e verificações no Cisco Packet Tracer:
+Para assegurar a conformidade da topologia com os requisitos das camadas do modelo TCP/IP, foram executados testes funcionais de ponta a ponta e inspeção de pacotes no modo **Simulation** do Cisco Packet Tracer:
 
-- Verificação das interfaces e subinterfaces com `show ip interface brief` e das rotas com `show ip route`.
-- Verificação dos pools e concessões DHCP com `show ip dhcp pool` e `show ip dhcp binding`, além da renovação de IP nas estações (`ipconfig /release`, `ipconfig /renew` e `ipconfig /all`).
-- Validação da resolução de nomes com `nslookup intranet.empresa.local` e abertura da página interna no navegador via `http://intranet.empresa.local`.
-- Validação da `ACL-COMERCIAL-IN` com `show access-lists` e testes de `ping`:
-  - Tráfego do Comercial para o RH (`192.168.20.x`) bloqueado.
-  - Consultas DNS (`53/UDP`) e requisições HTTP (`80/TCP`) para `192.168.50.10` permitidas, enquanto `ping` e outras conexões para `192.168.50.0/28` são descartados pela ACL.
+### 8.1. Validação de Endereçamento Dinâmico (DHCP) e Resolução de Nomes (DNS)
+* **Concessão automática via DHCP:** Verificação nas estações de cada departamento (`PC2` no Comercial, `Laptop3` no RH, `Laptop0` na Logística e `PC0` na Produção) por meio de `ipconfig /all`, confirmando a atribuição correta dos prefixos VLSM, gateways padrão (`.1`) e servidor DNS interno (`192.168.50.10`).
+* **Resolução de nomes interna:** Execução de `nslookup intranet.empresa.local`, validando a tradução do domínio corporativo para o endereço `192.168.50.10` via protocolo DNS (porta `53/UDP`).
 
-**Resultado:** infraestrutura de VLANs, *Router-on-a-Stick*, DHCP com DNS, serviços DNS/HTTP com *hardening* e bloqueios da `ACL-COMERCIAL-IN` configurados e validados no Packet Tracer.
+### 8.2. Validação dos Serviços de Aplicação (HTTP) e Políticas de Segurança (ACL)
+* **Acesso ao portal corporativo (HTTP — `80/TCP`):** Acesso bem-sucedido à página `http://intranet.empresa.local` a partir do setor Comercial (`PC2`), comprovando o roteamento inter-VLAN (*Router-on-a-Stick*) entre a VLAN 10 e a VLAN 50 e a liberação explícita na `ACL-COMERCIAL-IN`.
+* **Bloqueio de protocolos não autorizados (HTTPS — `443/TCP`):** Tentativas de acesso via `https://intranet.empresa.local` a partir do Comercial resultaram em *Request Timeout*, evidenciando o descarte de portas TCP diferentes da `80` na sub-rede de servidores.
+* **Isolamento inter-VLAN (Comercial $\rightarrow$ RH):** Testes de conectividade a partir do `PC2` (`192.168.10.x`) para a rede do RH (`ping 192.168.20.2`) retornaram `Reply from 192.168.10.1: Destination host unreachable`, confirmando que o `Router0` bloqueia o tráfego destinado a dados sensíveis diretamente na entrada (`in`) da subinterface `GigabitEthernet0/0.10`.
+* **Conectividade irrestrita nos demais setores:** Testes a partir da Produção (`PC0`, VLAN 40) para o servidor (`ping 192.168.50.10`) obtiveram resposta normal (`0%` de perda, `TTL=127`), demonstrando que as restrições de ICMP aplicam-se exclusivamente ao perfil do setor Comercial.
 
-## 9. Pontos para Apresentação e Próximos Passos
+### 8.3. Inspeção de Encapsulamento (Modo Simulation)
+* **Filtragem de eventos:** Configuração dos filtros de visualização para os protocolos **DNS**, **HTTP**, **TCP** e **ICMP**.
+* **Análise de PDUs:** Acompanhamento passo a passo do fluxo de requisição web do `PC2` até o `Server0`, evidenciando nas janelas *Inbound/Outbound PDU Details* a inserção e troca das etiquetas IEEE 802.1Q (VLAN 10 $\rightarrow$ VLAN 50) no enlace *Trunk* entre o `Switch-GERAL` e o `Router0`, bem como o encapsulamento nas camadas de Enlace, Rede (IPv4) e Transporte (UDP/TCP).
 
-- **Política de segurança:** aplicação do princípio do menor privilégio, isolando dados sensíveis (RH e eventuais VLANs de Diretoria/Financeiro) do setor Comercial e restringindo o acesso à rede de servidores às portas necessárias.
-- **Funcionamento do DNS e do roteamento/ACL:** o roteador interliga as VLANs via subinterfaces 802.1Q, entrega IP e DNS (`192.168.50.10`) via DHCP e aplica a ACL para filtrar fluxos indesejados; ao acessar `http://intranet.empresa.local`, o cliente consulta o DNS interno, obtém `192.168.50.10` e carrega a página HTTP do `Server-PT`.
-- **Próximos passos (opcional / documentação):**
-  - Avaliar a inclusão futura do Firewall Cisco ASA 5506-X caso o grupo deseje demonstrar inspeção *stateful* entre zonas (`inside`, `dmz`, `outside`).
-  - Finalizar o documento de especificação, os slides e a demonstração prática no Packet Tracer (incluindo o modo *Simulation* para evidenciar o encapsulamento dos pacotes).
+## 9. Documentação e Entregáveis
+* **Topologia simulada:** `Trabalho-Redes-Computadores-UFBA.pkt` (Cisco Packet Tracer).
+* **Especificação técnica:** Documentação consolidada neste `README.md` com plano de endereçamento VLSM, regras de roteamento, hardening de serviços e evidências de teste.
+* **Material de apresentação:** Slides contendo contextualização do cenário corporativo, diagramas da topologia, justificativas de escolha entre TCP e UDP por serviço e decisões de arquitetura.
+
+
